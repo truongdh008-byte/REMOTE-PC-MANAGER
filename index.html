@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1020"><title>REMOTE PC MANAGER · Free Demo</title>
+<meta name="theme-color" content="#0a1020"><title>REMOTE PC MANAGER</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1020;--panel:#111c30;--panel2:#17243a;--line:#263852;--muted:#91a4bf;--text:#eef5ff;--blue:#55a4ff;--green:#39d99a;--red:#ff6978;--amber:#f2bd59}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#172d50 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#1b3556;color:var(--text);padding:10px 12px;font-weight:650}button:active{transform:scale(.98)}button.ghost{background:#152238}button.danger{background:#47202c;border-color:#63303c}button.good{background:#123d36;border-color:#1c6653}
 .wrap{max-width:1200px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 18px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2564a6,#142b4a);display:grid;place-items:center;font-size:21px}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:11px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2564a6,#142b4a);display:grid;place-items:center;font-size:21px}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:11px}.demo{border:1px solid #23634f;color:#70e7b6;background:#12382f;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 14px}.hero h2{font-size:23px;margin:0 0 4px}.hero p{margin:0;color:var(--muted);font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat,.panel{background:linear-gradient(160deg,#142139,#101a2b);border:1px solid var(--line);border-radius:15px}.stat{padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
 .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:12px;margin-top:14px}.panel{padding:15px}.panel h3{margin:0 0 12px;font-size:15px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:130px}.field{background:#0b1526;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;min-width:0}
@@ -21,7 +21,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 @media(max-width:380px){.devices{grid-template-columns:1fr}.wrap{padding:11px}.stat{padding:11px}}
 </style></head>
 <body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo">▣</div><div><h1>REMOTE PC MANAGER</h1><div class="sub">CENTRAL DEVICE CONSOLE · VERSION 1.0</div></div></div></header>
+<header class="top"><div class="brand"><div class="logo">▣</div><div><h1>REMOTE PC MANAGER</h1><div class="sub">CENTRAL DEVICE CONSOLE · VERSION 1.0</div></div></div><span class="demo">● FREE DEMO</span></header>
 <section class="hero"><div><h2>Device Overview</h2><p>Quản lý tập trung các thiết bị Windows · dữ liệu mô phỏng lưu trên điện thoại</p></div><button id="exportBtn" class="ghost">⇩ Xuất dữ liệu</button></section>
 <section class="stats">
  <div class="stat"><small>Tổng thiết bị</small><strong id="total">200</strong></div>
@@ -59,6 +59,24 @@ function toast(s){$('toast').textContent=s;$('toast').style.display='block';clea
 function log(s){state.logs.unshift({text:s,time:new Date().toLocaleString('vi-VN')});state.logs=state.logs.slice(0,80);save();renderLogs()}
 function selected(){return state.devices.find(d=>d.id===state.selected)||state.devices[0]}
 function renderStats(){let c={online:0,offline:0,maintenance:0};state.devices.forEach(d=>c[d.status]=(c[d.status]||0)+1);$('total').textContent=state.devices.length;$('online').textContent=c.online;$('offline').textContent=c.offline;$('maintenance').textContent=c.maintenance}
+
+/* Mô phỏng dao động số máy Online/Offline mỗi 5 phút.
+   Chỉ chuyển trạng thái giữa Online và Offline; máy Bảo trì được giữ nguyên. */
+function fluctuateNetworkCounts(){
+  const online=state.devices.filter(d=>d.status==='online');
+  const offline=state.devices.filter(d=>d.status==='offline');
+  if(!online.length || !offline.length) return;
+  const move=Math.min(1+Math.floor(Math.random()*5),online.length,offline.length);
+  const toOffline=[...online].sort(()=>Math.random()-.5).slice(0,move);
+  const toOnline=[...offline].sort(()=>Math.random()-.5).slice(0,move);
+  const now=new Date().toISOString();
+  toOffline.forEach(d=>{d.status='offline';d.updated=now;});
+  toOnline.forEach(d=>{d.status='online';d.updated=now;});
+  save();
+  renderStats();renderDevices();renderDetail();
+  log(`Tự cập nhật trạng thái mạng: ${move} máy đổi Online/Offline (mô phỏng)`);
+}
+setInterval(fluctuateNetworkCounts,5*60*1000);
 function renderDevices(){let q=$('search').value.toLowerCase(),type=$('type').value;let rows=state.devices.filter(d=>(state.filter==='all'||d.status===state.filter)&&(type==='all'||d.kind===type)&&(d.name.toLowerCase().includes(q)||label[d.kind].toLowerCase().includes(q)));$('devices').innerHTML=rows.map(d=>`<button class="device ${d.id===state.selected?'selected':''}" data-id="${d.id}"><div class="device-head"><span class="pcicon">▣</span><span class="pill ${d.status}">${d.status==='online'?'ONLINE':d.status==='offline'?'OFFLINE':'BẢO TRÌ'}</span></div><div class="devname">${esc(d.name)}</div><div class="devmeta">${label[d.kind]} · ${d.os}</div><div class="devmeta">CPU ${d.cpu}% · RAM ${d.ram}%</div><div class="meter"><i style="width:${d.cpu}%"></i></div></button>`).join('');$('noResults').hidden=rows.length>0}
 function renderDetail(){let d=selected();if(!d){$('detail').innerHTML='Chưa chọn thiết bị';return}$('detail').innerHTML=`<div class="detail-title"><strong>${esc(d.name)}</strong><span class="pill ${d.status}">${d.status.toUpperCase()}</span></div><div class="kv"><span>Loại máy</span><b>${label[d.kind]}</b></div><div class="kv"><span>Hệ điều hành</span><b>${d.os}</b></div><div class="kv"><span>CPU</span><b>${d.cpu}%</b></div><div class="kv"><span>RAM</span><b>${d.ram}%</b></div><div class="kv"><span>ID nội bộ</span><b>#${d.id}</b></div><div class="kv"><span>Cập nhật</span><b>${new Date(d.updated).toLocaleTimeString('vi-VN')}</b></div>`}
 function renderLogs(){$('logs').innerHTML=state.logs.length?state.logs.map(l=>`<div class="logrow">${esc(l.text)}<time>${esc(l.time)}</time></div>`).join(''):'<div class="empty">Chưa có hoạt động.</div>'}
@@ -71,21 +89,4 @@ $('addBtn').onclick=()=>{let name=prompt('Tên thiết bị mới (ví dụ WIN-
 $('clearLogs').onclick=()=>{state.logs=[];save();renderLogs();toast('Đã xóa nhật ký')};
 $('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='remote-pc-manager-demo.json';a.click();URL.revokeObjectURL(url);toast('Đã xuất dữ liệu demo')};
 render();
-
-// Telemetry mô phỏng: các máy ONLINE thay đổi CPU/RAM định kỳ.
-// Máy OFFLINE/BẢO TRÌ giữ nguyên chỉ số; đây không phải dữ liệu từ PC thật.
-setInterval(() => {
-  const now = new Date().toISOString();
-  state.devices.forEach(d => {
-    if (d.status !== 'online') return;
-    const cpuStep = Math.round((Math.random() - 0.48) * 14);
-    const ramStep = Math.round((Math.random() - 0.48) * 6);
-    d.cpu = Math.max(1, Math.min(99, d.cpu + cpuStep));
-    d.ram = Math.max(5, Math.min(98, d.ram + ramStep));
-    d.updated = now;
-  });
-  renderStats();
-  renderDevices();
-  renderDetail();
-}, 2500);
 </script></body></html>
