@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020"><title>REMOTE PC MANAGER · Free Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#111c30;--panel2:#17243a;--line:#263852;--muted:#91a4bf;--text:#eef5ff;--blue:#55a4ff;--green:#39d99a;--red:#ff6978;--amber:#f2bd59}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#172d50 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;background:#1b3556;color:var(--text);padding:10px 12px;font-weight:650}button:active{transform:scale(.98)}button.ghost{background:#152238}button.danger{background:#47202c;border-color:#63303c}button.good{background:#123d36;border-color:#1c6653}
+.wrap{max-width:1200px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2564a6,#142b4a);display:grid;place-items:center;font-size:21px}.brand h1{font-size:17px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:11px}.demo{border:1px solid #23634f;color:#70e7b6;background:#12382f;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:800}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:20px 0 14px}.hero h2{font-size:23px;margin:0 0 4px}.hero p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat,.panel{background:linear-gradient(160deg,#142139,#101a2b);border:1px solid var(--line);border-radius:15px}.stat{padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:12px;margin-top:14px}.panel{padding:15px}.panel h3{margin:0 0 12px;font-size:15px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:130px}.field{background:#0b1526;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;min-width:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.filter{padding:7px 10px;border-radius:30px;background:#111e32;color:#9eb1ca;font-size:12px}.filter.active{background:#1d4775;color:white;border-color:#397ec2}
+.devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.device{background:#0d192b;border:1px solid #243650;border-radius:12px;padding:11px;text-align:left;min-width:0}.device.selected{border-color:var(--blue);box-shadow:0 0 0 1px #397fc3}.device-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.pcicon{font-size:20px}.devname{font-weight:750;margin:7px 0 2px}.devmeta{font-size:11px;color:var(--muted)}.pill{font-size:10px;border-radius:20px;padding:4px 7px;background:#26354b;white-space:nowrap}.pill.online{background:#123a31;color:#69e4b3}.pill.offline{background:#46232d;color:#ff9aa4}.pill.maintenance{background:#46371e;color:#f6ce7d}.meter{height:5px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:7px}.meter i{display:block;height:100%;background:linear-gradient(90deg,#3989dc,#68c1ff);border-radius:9px}
+.detailbox{background:#0c1729;border:1px solid #263952;border-radius:12px;padding:13px}.detail-title{display:flex;align-items:center;justify-content:space-between}.detail-title strong{font-size:17px}.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #203149;font-size:12px}.kv span:first-child{color:var(--muted)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.actions button{font-size:12px;padding:10px 6px}.hint{font-size:11px;color:var(--muted);margin:10px 0 0}
+.log{max-height:250px;overflow:auto}.logrow{padding:8px 0;border-bottom:1px solid #22324a;font-size:11px}.logrow time{color:#7188a5;display:block;font-size:10px}.empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+.footer{color:#7185a0;font-size:10px;text-align:center;padding:20px 0 8px}.notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#1b3556;border:1px solid #4a83bb;padding:10px 14px;border-radius:12px;max-width:90%;display:none;z-index:5}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.devices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.devices{grid-template-columns:1fr}.wrap{padding:11px}.stat{padding:11px}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">▣</div><div><h1>REMOTE PC MANAGER</h1><div class="sub">CENTRAL DEVICE CONSOLE · VERSION 1.0</div></div></div><span class="demo">● FREE DEMO</span></header>
+<section class="hero"><div><h2>Device Overview</h2><p>Quản lý tập trung các thiết bị Windows · dữ liệu mô phỏng lưu trên điện thoại</p></div><button id="exportBtn" class="ghost">⇩ Xuất dữ liệu</button></section>
+<section class="stats">
+ <div class="stat"><small>Tổng thiết bị</small><strong id="total">200</strong></div>
+ <div class="stat"><small>Đang trực tuyến</small><strong id="online" class="green">0</strong></div>
+ <div class="stat"><small>Ngoại tuyến</small><strong id="offline" class="red">0</strong></div>
+ <div class="stat"><small>Bảo trì</small><strong id="maintenance" class="amber">0</strong></div>
+</section>
+<section class="layout">
+ <div class="panel">
+  <h3>▦ Danh sách thiết bị</h3>
+  <div class="toolbar"><input id="search" class="field" placeholder="Tìm tên máy, loại máy..."><select id="type" class="field"><option value="all">Tất cả loại</option><option value="cloud">Cloud PC</option><option value="vps">VPS Windows</option><option value="physical">PC vật lý</option></select><button id="addBtn">＋ Thêm</button></div>
+  <div class="filters"><button class="filter active" data-filter="all">Tất cả</button><button class="filter" data-filter="online">Online</button><button class="filter" data-filter="offline">Offline</button><button class="filter" data-filter="maintenance">Bảo trì</button></div>
+  <div id="devices" class="devices"></div><div id="noResults" class="empty" hidden>Không tìm thấy thiết bị phù hợp.</div>
+ </div>
+ <aside style="display:grid;gap:12px;align-content:start">
+  <div class="panel"><h3>▣ Chi tiết thiết bị</h3><div id="detail" class="detailbox"></div>
+   <div class="actions"><button class="good" data-action="Bật máy">⏻ Bật máy</button><button class="danger" data-action="Tắt máy">◉ Tắt máy</button><button class="ghost" data-action="Khởi động lại">↻ Restart</button><button class="ghost" data-action="Mở phiên remote">▣ Remote</button></div>
+   <p class="hint">Các nút chỉ mô phỏng thao tác, không gửi lệnh tới máy Windows thật.</p>
+  </div>
+  <div class="panel"><h3>◷ Nhật ký hoạt động</h3><div id="logs" class="log"></div><button id="clearLogs" class="ghost" style="width:100%;margin-top:10px">Xóa nhật ký</button></div>
+ </aside>
+</section>
+<div class="footer">REMOTE PC MANAGER · OFFLINE DEMO · Không thu thập hoặc gửi dữ liệu lên máy chủ.</div>
+</div><div id="toast" class="notice"></div>
+<script>
+const KEY='rpm_free_demo_v1';
+const seed=Array.from({length:200},(_,i)=>({id:i+1,name:'WIN-'+String(i+1).padStart(3,'0'),kind:['cloud','vps','physical'][i%3],os:'Windows 11',status:i%10<6?'online':i%10<9?'offline':'maintenance',cpu:(17+i*13)%91,ram:(29+i*17)%94,updated:new Date().toISOString()}));
+let state={devices:seed,logs:[],selected:1,filter:'all'};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.devices))state={...state,...saved}}catch(e){}
+const $=id=>document.getElementById(id);
+const label={cloud:'Cloud PC',vps:'VPS Windows',physical:'PC vật lý'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Bộ nhớ trình duyệt không khả dụng')}}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window._toast);window._toast=setTimeout(()=>$('toast').style.display='none',2400)}
+function log(s){state.logs.unshift({text:s,time:new Date().toLocaleString('vi-VN')});state.logs=state.logs.slice(0,80);save();renderLogs()}
+function selected(){return state.devices.find(d=>d.id===state.selected)||state.devices[0]}
+function renderStats(){let c={online:0,offline:0,maintenance:0};state.devices.forEach(d=>c[d.status]=(c[d.status]||0)+1);$('total').textContent=state.devices.length;$('online').textContent=c.online;$('offline').textContent=c.offline;$('maintenance').textContent=c.maintenance}
+function renderDevices(){let q=$('search').value.toLowerCase(),type=$('type').value;let rows=state.devices.filter(d=>(state.filter==='all'||d.status===state.filter)&&(type==='all'||d.kind===type)&&(d.name.toLowerCase().includes(q)||label[d.kind].toLowerCase().includes(q)));$('devices').innerHTML=rows.map(d=>`<button class="device ${d.id===state.selected?'selected':''}" data-id="${d.id}"><div class="device-head"><span class="pcicon">▣</span><span class="pill ${d.status}">${d.status==='online'?'ONLINE':d.status==='offline'?'OFFLINE':'BẢO TRÌ'}</span></div><div class="devname">${esc(d.name)}</div><div class="devmeta">${label[d.kind]} · ${d.os}</div><div class="devmeta">CPU ${d.cpu}% · RAM ${d.ram}%</div><div class="meter"><i style="width:${d.cpu}%"></i></div></button>`).join('');$('noResults').hidden=rows.length>0}
+function renderDetail(){let d=selected();if(!d){$('detail').innerHTML='Chưa chọn thiết bị';return}$('detail').innerHTML=`<div class="detail-title"><strong>${esc(d.name)}</strong><span class="pill ${d.status}">${d.status.toUpperCase()}</span></div><div class="kv"><span>Loại máy</span><b>${label[d.kind]}</b></div><div class="kv"><span>Hệ điều hành</span><b>${d.os}</b></div><div class="kv"><span>CPU</span><b>${d.cpu}%</b></div><div class="kv"><span>RAM</span><b>${d.ram}%</b></div><div class="kv"><span>ID nội bộ</span><b>#${d.id}</b></div><div class="kv"><span>Cập nhật</span><b>${new Date(d.updated).toLocaleTimeString('vi-VN')}</b></div>`}
+function renderLogs(){$('logs').innerHTML=state.logs.length?state.logs.map(l=>`<div class="logrow">${esc(l.text)}<time>${esc(l.time)}</time></div>`).join(''):'<div class="empty">Chưa có hoạt động.</div>'}
+function render(){renderStats();renderDevices();renderDetail();renderLogs();document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===state.filter))}
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;render()});
+$('devices').onclick=e=>{let b=e.target.closest('[data-id]');if(b){state.selected=Number(b.dataset.id);render()}}
+$('search').oninput=renderDevices;$('type').onchange=renderDevices;
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{let d=selected();if(!d)return;let action=b.dataset.action;if(action==='Bật máy')d.status='online';if(action==='Tắt máy')d.status='offline';if(action==='Khởi động lại')d.status='online';d.updated=new Date().toISOString();log(`${action}: ${d.name} (mô phỏng)`);render();toast(`${action} · ${d.name} · DEMO`)});
+$('addBtn').onclick=()=>{let name=prompt('Tên thiết bị mới (ví dụ WIN-201):');if(!name)return;name=name.trim();if(name.length<2||state.devices.some(d=>d.name.toLowerCase()===name.toLowerCase())){toast('Tên không hợp lệ hoặc đã tồn tại');return}let kind=prompt('Loại: cloud / vps / physical','physical');if(!['cloud','vps','physical'].includes(kind)){toast('Loại thiết bị không hợp lệ');return}let id=Math.max(0,...state.devices.map(d=>d.id))+1;state.devices.push({id,name,kind,os:'Windows 11',status:'offline',cpu:0,ram:0,updated:new Date().toISOString()});state.selected=id;save();log('Thêm thiết bị '+name+' (mô phỏng)');render();toast('Đã thêm thiết bị demo')};
+$('clearLogs').onclick=()=>{state.logs=[];save();renderLogs();toast('Đã xóa nhật ký')};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='remote-pc-manager-demo.json';a.click();URL.revokeObjectURL(url);toast('Đã xuất dữ liệu demo')};
+render();
+</script></body></html>
